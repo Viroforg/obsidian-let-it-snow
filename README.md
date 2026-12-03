@@ -17,6 +17,8 @@ A plugin for [Obsidian](https://obsidian.md) that adds subtle falling snow over 
 
 Snowfall density, visibility, snow depth, accumulation speed, wind, cursor sweeping and shovel size, and the snowman key (`Alt` / `Shift` / `Ctrl`).
 
+**Power saving** (off by default) limits the animation to 30 frames per second and pauses it while the Obsidian window is not focused. The plugin is light either way, but this helps on battery or with high refresh rate monitors.
+
 > Some Linux window managers capture `Alt` + drag. If snowballs don't roll, pick a different key in the settings.
 
 ## Installation

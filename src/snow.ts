@@ -12,6 +12,8 @@ const MAX_SNOWMEN = 12;
 const MIN_BALL_R = 6;
 const MAX_BALL_R = 40;
 const GRAVITY = 140;
+/** Frame interval in power saving mode (~30 fps), with a little slack for vsync jitter */
+const POWER_SAVING_FRAME_MS = 1000 / 30 - 2;
 
 interface Flake {
 	x: number;
@@ -71,23 +73,32 @@ export class SnowEngine {
 
 	// ───────────────────────── lifecycle ─────────────────────────
 
+	/** Starts or resumes the animation. Safe to call when already running. */
 	start() {
 		if (this.raf) return;
 		this.lastFrame = performance.now();
 		const loop = (t: number) => {
+			this.raf = window.requestAnimationFrame(loop);
+			const elapsed = t - this.lastFrame;
+			// Power saving: skip display frames so the canvas is redrawn at ~30 fps
+			if (this.settings.powerSaving && elapsed < POWER_SAVING_FRAME_MS) return;
 			// dt is capped so snow doesn't teleport after sleep or a minimized window
-			const dt = Math.min(0.05, (t - this.lastFrame) / 1000);
+			const dt = Math.min(0.05, elapsed / 1000);
 			this.lastFrame = t;
 			this.update(dt);
 			this.draw();
-			this.raf = window.requestAnimationFrame(loop);
 		};
 		this.raf = window.requestAnimationFrame(loop);
 	}
 
-	destroy() {
+	/** Pauses the animation; the last frame stays on screen. */
+	stop() {
 		window.cancelAnimationFrame(this.raf);
 		this.raf = 0;
+	}
+
+	destroy() {
+		this.stop();
 		this.canvas.remove();
 	}
 

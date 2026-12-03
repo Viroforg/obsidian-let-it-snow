@@ -58,7 +58,13 @@ export default class LetItSnowPlugin extends Plugin {
 		this.registerDomEvent(window, "mouseup", swallow, { capture: true });
 		this.registerDomEvent(window, "click", swallow, { capture: true });
 		this.registerDomEvent(window, "contextmenu", swallow, { capture: true });
-		this.registerDomEvent(window, "blur", () => this.engine?.cancelRolling());
+		this.registerDomEvent(window, "blur", () => {
+			this.engine?.cancelRolling();
+			// Deferred: focus moving into an iframe inside Obsidian (PDF, web viewer)
+			// also fires blur, but the document still has focus afterwards.
+			window.setTimeout(() => this.updatePause(), 0);
+		});
+		this.registerDomEvent(window, "focus", () => this.updatePause());
 		this.registerDomEvent(window, "resize", () => this.engine?.resize());
 
 		this.app.workspace.onLayoutReady(() => {
@@ -84,13 +90,22 @@ export default class LetItSnowPlugin extends Plugin {
 	/** Called by the settings tab after any change. */
 	applySettings() {
 		this.engine?.setSettings(this.settings);
+		this.updatePause();
 		this.scheduleSave();
+	}
+
+	/** In power saving mode, the animation runs only while Obsidian is focused. */
+	private updatePause() {
+		if (!this.engine) return;
+		if (this.settings.powerSaving && !document.hasFocus()) this.engine.stop();
+		else this.engine.start();
 	}
 
 	private startSnow() {
 		if (this.engine) return;
 		this.engine = new SnowEngine(this.settings, this.snowmen, () => this.scheduleSave());
 		this.engine.start();
+		this.updatePause();
 	}
 
 	private stopSnow() {

@@ -21,6 +21,8 @@ export interface LetItSnowSettings {
 	sweepRadius: number;
 	/** Modifier key for building snowmen */
 	modifier: Modifier;
+	/** Cap the animation at 30 fps and pause it while Obsidian is not focused */
+	powerSaving: boolean;
 }
 
 type SettingKey = keyof LetItSnowSettings;
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: LetItSnowSettings = {
 	sweep: true,
 	sweepRadius: 28,
 	modifier: "alt",
+	powerSaving: false,
 };
 
 const px = (v: number) => `${v} px`;
@@ -153,6 +156,20 @@ export class LetItSnowSettingTab extends PluginSettingTab {
 							key: "modifier",
 							options: { alt: "Alt", shift: "Shift", ctrl: "Ctrl" },
 						},
+					},
+				],
+			},
+			{
+				type: "group",
+				heading: "Performance",
+				items: [
+					{
+						name: "Power saving",
+						desc:
+							"Limits the animation to 30 frames per second and pauses it " +
+							"while the Obsidian window is not focused.",
+						aliases: ["battery", "energy", "fps", "performance"],
+						control: { type: "toggle", key: "powerSaving" },
 					},
 				],
 			},
