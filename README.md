@@ -80,24 +80,22 @@ Releases are built by GitHub Actions (`.github/workflows/release.yml`).
    ```
 4. The workflow checks that the tag matches the manifest version, builds the plugin and creates a **draft** release with `main.js`, `manifest.json` and `styles.css`. Open it on GitHub, add release notes if you like, and click **Publish release**.
 
-### Submitting to the community plugin list
+### Submitting to the Community directory
 
-This is a one-time step after the first release is published.
+This is a one-time step after the first release is published. Later updates only need a new release.
 
-1. Fork [obsidianmd/obsidian-releases](https://github.com/obsidianmd/obsidian-releases).
-2. Add this entry to the end of `community-plugins.json`:
-   ```json
-   {
-     "id": "let-it-snow",
-     "name": "Let It Snow",
-     "author": "viroforg",
-     "description": "Subtle falling snow over the interface that piles up at the bottom of the window. Sweep it away with your cursor or roll it into snowmen.",
-     "repo": "<your-github-username>/<repository-name>"
-   }
-   ```
-3. Open a pull request using their template, then wait for the bot check and the review.
+1. Make sure `manifest.json` is committed to the default branch: the directory reads it from there.
+2. Sign in at [community.obsidian.md](https://community.obsidian.md), connect your GitHub account and add the plugin from its repository.
+3. The directory reviews the plugin automatically (manifest, releases, source code, build verification) and shows anything that needs fixing. Fix the issues and publish a new release with a bumped version.
 
-Current rules: [Submit your plugin](https://docs.obsidian.md/Plugins/Releasing/Submit+your+plugin), [Plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
+Before submitting, you can preview the review:
+
+- run the checks locally with the official [ESLint plugin](https://github.com/obsidianmd/eslint-plugin);
+- after the entry is added, use **Review branch** on its management page to scan any branch, tag or commit without making a release.
+
+The scanner builds the plugin with `npm run build`, so keep that the production build command.
+
+Current rules: [Submit your plugin](https://docs.obsidian.md/Plugins/Releasing/Submit+your+plugin), [Developer policies](https://docs.obsidian.md/community-directory/developer-policies), [Submission requirements](https://docs.obsidian.md/community-directory/submission-requirements-for-plugins), [Plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
 
 ## License
 
