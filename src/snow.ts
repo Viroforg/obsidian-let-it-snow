@@ -80,13 +80,13 @@ export class SnowEngine {
 			this.lastFrame = t;
 			this.update(dt);
 			this.draw();
-			this.raf = requestAnimationFrame(loop);
+			this.raf = window.requestAnimationFrame(loop);
 		};
-		this.raf = requestAnimationFrame(loop);
+		this.raf = window.requestAnimationFrame(loop);
 	}
 
 	destroy() {
-		cancelAnimationFrame(this.raf);
+		window.cancelAnimationFrame(this.raf);
 		this.raf = 0;
 		this.canvas.remove();
 	}

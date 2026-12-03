@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting } from "obsidian";
+import { App, PluginSettingTab, SettingDefinitionItem } from "obsidian";
 import type LetItSnowPlugin from "./main";
 
 export type Modifier = "alt" | "shift" | "ctrl";
@@ -23,6 +23,8 @@ export interface LetItSnowSettings {
 	modifier: Modifier;
 }
 
+type SettingKey = keyof LetItSnowSettings;
+
 export const DEFAULT_SETTINGS: LetItSnowSettings = {
 	enabled: true,
 	density: 45,
@@ -35,111 +37,141 @@ export const DEFAULT_SETTINGS: LetItSnowSettings = {
 	modifier: "alt",
 };
 
+const px = (v: number) => `${v} px`;
+
+/**
+ * Settings tab built with the declarative settings API (Obsidian 1.13+):
+ * Obsidian renders the controls itself and indexes them for settings search.
+ */
 export class LetItSnowSettingTab extends PluginSettingTab {
 	constructor(app: App, private plugin: LetItSnowPlugin) {
 		super(app, plugin);
 	}
 
-	display(): void {
-		const { containerEl } = this;
-		const s = this.plugin.settings;
-		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName("Enable snow")
-			.addToggle((t) =>
-				t.setValue(s.enabled).onChange((v) => this.plugin.setEnabled(v)),
-			);
-
-		new Setting(containerEl)
-			.setName("Snowfall density")
-			.setDesc("Number of snowflakes per 1000px of window width.")
-			.addSlider((sl) =>
-				sl
-					.setLimits(5, 200, 5)
-					.setValue(s.density)
-					.setDynamicTooltip()
-					.onChange((v) => this.patch({ density: v })),
-			);
-
-		new Setting(containerEl)
-			.setName("Visibility")
-			.setDesc("Overall opacity of the snow.")
-			.addSlider((sl) =>
-				sl
-					.setLimits(0.05, 1, 0.05)
-					.setValue(s.opacity)
-					.setDynamicTooltip()
-					.onChange((v) => this.patch({ opacity: v })),
-			);
-
-		new Setting(containerEl)
-			.setName("Snow depth")
-			.setDesc("Maximum height of the snow at the bottom of the window, in px.")
-			.addSlider((sl) =>
-				sl
-					.setLimits(2, 60, 1)
-					.setValue(s.maxDepth)
-					.setDynamicTooltip()
-					.onChange((v) => this.patch({ maxDepth: v })),
-			);
-
-		new Setting(containerEl)
-			.setName("Accumulation speed")
-			.setDesc("How fast snow piles up at the bottom.")
-			.addSlider((sl) =>
-				sl
-					.setLimits(0.1, 10, 0.1)
-					.setValue(s.accumulation)
-					.setDynamicTooltip()
-					.onChange((v) => this.patch({ accumulation: v })),
-			);
-
-		new Setting(containerEl)
-			.setName("Wind")
-			.setDesc("Negative values blow to the left.")
-			.addSlider((sl) =>
-				sl
-					.setLimits(-60, 60, 1)
-					.setValue(s.wind)
-					.setDynamicTooltip()
-					.onChange((v) => this.patch({ wind: v })),
-			);
-
-		new Setting(containerEl)
-			.setName("Sweep with cursor")
-			.setDesc("Move the cursor through the snow to scatter it.")
-			.addToggle((t) =>
-				t.setValue(s.sweep).onChange((v) => this.patch({ sweep: v })),
-			);
-
-		new Setting(containerEl)
-			.setName("Shovel size")
-			.addSlider((sl) =>
-				sl
-					.setLimits(8, 80, 2)
-					.setValue(s.sweepRadius)
-					.setDynamicTooltip()
-					.onChange((v) => this.patch({ sweepRadius: v })),
-			);
-
-		new Setting(containerEl)
-			.setName("Snowman key")
-			.setDesc(
-				"Hold it and drag along the snow to roll a snowball. " +
-					"Release it over another snowball to stack it on top. " +
-					"Key + right-click on a snowman knocks it down.",
-			)
-			.addDropdown((d) =>
-				d
-					.addOptions({ alt: "Alt", shift: "Shift", ctrl: "Ctrl" })
-					.setValue(s.modifier)
-					.onChange((v) => this.patch({ modifier: v as Modifier })),
-			);
+	getSettingDefinitions(): SettingDefinitionItem<SettingKey>[] {
+		return [
+			{
+				name: "Enable snow",
+				control: { type: "toggle", key: "enabled" },
+			},
+			{
+				type: "group",
+				heading: "Snowfall",
+				items: [
+					{
+						name: "Snowfall density",
+						desc: "Number of snowflakes per 1000px of window width.",
+						control: { type: "slider", key: "density", min: 5, max: 200, step: 5 },
+					},
+					{
+						name: "Visibility",
+						desc: "Overall opacity of the snow.",
+						aliases: ["opacity", "transparency"],
+						control: {
+							type: "slider",
+							key: "opacity",
+							min: 0.05,
+							max: 1,
+							step: 0.05,
+							displayFormat: (v) => `${Math.round(v * 100)}%`,
+						},
+					},
+					{
+						name: "Wind",
+						desc: "Negative values blow to the left.",
+						control: {
+							type: "slider",
+							key: "wind",
+							min: -60,
+							max: 60,
+							step: 1,
+							displayFormat: (v) => `${v} px/s`,
+						},
+					},
+				],
+			},
+			{
+				type: "group",
+				heading: "Snow layer",
+				items: [
+					{
+						name: "Snow depth",
+						desc: "Maximum height of the snow at the bottom of the window.",
+						control: {
+							type: "slider",
+							key: "maxDepth",
+							min: 2,
+							max: 60,
+							step: 1,
+							displayFormat: px,
+						},
+					},
+					{
+						name: "Accumulation speed",
+						desc: "How fast snow piles up at the bottom.",
+						control: {
+							type: "slider",
+							key: "accumulation",
+							min: 0.1,
+							max: 10,
+							step: 0.1,
+							displayFormat: (v) => `×${v}`,
+						},
+					},
+				],
+			},
+			{
+				type: "group",
+				heading: "Interaction",
+				items: [
+					{
+						name: "Sweep with cursor",
+						desc: "Move the cursor through the snow to scatter it.",
+						control: { type: "toggle", key: "sweep" },
+					},
+					{
+						name: "Shovel size",
+						control: {
+							type: "slider",
+							key: "sweepRadius",
+							min: 8,
+							max: 80,
+							step: 2,
+							displayFormat: px,
+							disabled: () => !this.plugin.settings.sweep,
+						},
+					},
+					{
+						name: "Snowman key",
+						desc:
+							"Hold it and drag along the snow to roll a snowball. " +
+							"Release it over another snowball to stack it on top. " +
+							"Key + right-click on a snowman knocks it down.",
+						aliases: ["modifier", "snowball"],
+						control: {
+							type: "dropdown",
+							key: "modifier",
+							options: { alt: "Alt", shift: "Shift", ctrl: "Ctrl" },
+						},
+					},
+				],
+			},
+		];
 	}
 
-	private patch(patch: Partial<LetItSnowSettings>) {
-		Object.assign(this.plugin.settings, patch);
-		this.plugin.applySettings();
+	getControlValue(key: string): unknown {
+		return this.plugin.settings[key as SettingKey];
+	}
+
+	// Overridden so settings are saved together with snowmen (see main.ts)
+	// and applied to the running animation immediately.
+	setControlValue(key: string, value: unknown): void {
+		if (key === "enabled") {
+			this.plugin.setEnabled(value as boolean);
+		} else {
+			Object.assign(this.plugin.settings, { [key]: value });
+			this.plugin.applySettings();
+		}
+		if (key === "sweep") this.refreshDomState();
 	}
 }
