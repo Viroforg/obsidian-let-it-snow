@@ -1,0 +1,10 @@
+/* Full-screen snow layer. It never captures clicks (events are handled on window). */
+.let-it-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  /* above the workspace, but below Obsidian's modals and notices */
+  z-index: 40;
+}
