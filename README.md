@@ -7,11 +7,20 @@ A plugin for [Obsidian](https://obsidian.md) that adds subtle falling snow over 
 - **Knock a snowman down**: `Alt` + right-click on it.
 - Snowmen are saved between restarts; the snow layer is not.
 
+## Mobile
+
+On phones and tablets the plugin shows only the falling snow and the snow layer:
+
+- sweeping and snowmen are turned off, so the plugin never gets in the way of touch controls;
+- snowmen built on desktop are not shown, but they stay saved and are still there on desktop;
+- the animation always runs in power saving mode (30 frames per second);
+- desktop-only settings and the "Remove all snowmen" command are hidden.
+
 ## Commands
 
 - `Let It Snow: Toggle snow` (the snowflake button in the left ribbon does the same)
 - `Let It Snow: Melt the snow`
-- `Let It Snow: Remove all snowmen`
+- `Let It Snow: Remove all snowmen` (desktop only)
 
 ## Settings
 

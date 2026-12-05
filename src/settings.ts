@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, SettingDefinitionItem } from "obsidian";
+import { App, Platform, PluginSettingTab, SettingDefinitionItem } from "obsidian";
 import type LetItSnowPlugin from "./main";
 
 export type Modifier = "alt" | "shift" | "ctrl";
@@ -126,6 +126,8 @@ export class LetItSnowSettingTab extends PluginSettingTab {
 			{
 				type: "group",
 				heading: "Interaction",
+				// Sweeping and snowmen are desktop only
+				visible: () => !Platform.isMobile,
 				items: [
 					{
 						name: "Sweep with cursor",
@@ -162,6 +164,8 @@ export class LetItSnowSettingTab extends PluginSettingTab {
 			{
 				type: "group",
 				heading: "Performance",
+				// Mobile always runs in power saving mode
+				visible: () => !Platform.isMobile,
 				items: [
 					{
 						name: "Power saving",

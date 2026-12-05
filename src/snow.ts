@@ -59,10 +59,15 @@ export class SnowEngine {
 	private lastFrame = 0;
 	private relaxLeftToRight = true;
 
+	/**
+	 * @param interactive false on mobile: no sweeping or snowmen (saved snowmen are
+	 *   kept in data but not drawn), and the animation is always capped at ~30 fps.
+	 */
 	constructor(
 		private settings: LetItSnowSettings,
 		private snowmen: SnowmanData[],
 		private onSnowmenChanged: () => void,
+		private readonly interactive = true,
 	) {
 		this.canvas = document.body.createEl("canvas", { cls: "let-it-snow-canvas" });
 		const ctx = this.canvas.getContext("2d");
@@ -80,8 +85,9 @@ export class SnowEngine {
 		const loop = (t: number) => {
 			this.raf = window.requestAnimationFrame(loop);
 			const elapsed = t - this.lastFrame;
-			// Power saving: skip display frames so the canvas is redrawn at ~30 fps
-			if (this.settings.powerSaving && elapsed < POWER_SAVING_FRAME_MS) return;
+			// Power saving (always on mobile): skip display frames to redraw at ~30 fps
+			const capped = this.settings.powerSaving || !this.interactive;
+			if (capped && elapsed < POWER_SAVING_FRAME_MS) return;
 			// dt is capped so snow doesn't teleport after sleep or a minimized window
 			const dt = Math.min(0.05, elapsed / 1000);
 			this.lastFrame = t;
@@ -475,12 +481,14 @@ export class SnowEngine {
 		ctx.fillStyle = grad;
 		ctx.fill();
 
-		// Snowmen and the snowball being rolled
-		const solid = Math.min(0.95, Math.max(0.4, opacity * 1.8));
-		for (const sm of this.snowmen) this.drawSnowman(sm, solid, light);
-		if (this.rolling) {
-			const b = this.rolling;
-			this.drawBall(b.x, this.groundY(b.x) - b.r + 1, b.r, solid, light, b.angle);
+		// Snowmen and the snowball being rolled (desktop only)
+		if (this.interactive) {
+			const solid = Math.min(0.95, Math.max(0.4, opacity * 1.8));
+			for (const sm of this.snowmen) this.drawSnowman(sm, solid, light);
+			if (this.rolling) {
+				const b = this.rolling;
+				this.drawBall(b.x, this.groundY(b.x) - b.r + 1, b.r, solid, light, b.angle);
+			}
 		}
 
 		// Snow dust

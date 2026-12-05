@@ -5,5 +5,5 @@
   "minAppVersion": "1.13.0",
   "description": "Subtle falling snow over the interface that piles up at the bottom of the window. Sweep it away with your cursor or roll it into snowmen.",
   "author": "viroforg",
-  "isDesktopOnly": true
+  "isDesktopOnly": false
 }
