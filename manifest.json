@@ -1,7 +1,7 @@
 {
   "id": "let-it-snow",
   "name": "Let It Snow",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "minAppVersion": "1.13.0",
   "description": "Subtle falling snow over the interface that piles up at the bottom of the window. Sweep it away with your cursor or roll it into snowmen.",
   "author": "viroforg",

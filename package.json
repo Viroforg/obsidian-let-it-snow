@@ -1,6 +1,6 @@
 {
   "name": "obsidian-let-it-snow",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Subtle falling snow over the Obsidian interface that you can sweep away or roll into snowmen.",
   "main": "main.js",
   "scripts": {
